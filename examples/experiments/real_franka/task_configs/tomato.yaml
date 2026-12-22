@@ -1,0 +1,44 @@
+# ============================================================
+# tomato.yaml -- "Pick up the tomato" task configuration
+# ============================================================
+# Copy this file and modify for new objects.
+# Usage:  --object_type=tomato
+# ============================================================
+
+# Language description sent to Octo (auto-generated if omitted)
+task_desc: "Pick up the tomato and place it in the plate."
+
+# -- Robot poses (xyz + euler rpy in radians) ------------------
+# Collect these by moving the robot to the desired pose and running:
+#   curl -X POST http://<SERVER_URL>/getpos_euler
+target_pose:  [0.399, 0.023, 0.013, 0.999, -0.018, -0.007]
+reset_pose:   [0.44, -0.02, 0.52, 3.14159, 0.0, 0.0]
+
+# -- Safety bounding box (absolute, in base frame) ------------
+# The policy's commanded pose will be clipped to this box.
+# Format: [x, y, z, rx, ry, rz]
+abs_pose_limit_high: [0.699, 0.323, 0.713, 3.20, 0.04, 0.05]
+abs_pose_limit_low:  [0.099, -0.277, 0.005, 3.05, -0.07, -0.06]
+
+# -- Action scale [translation, rotation, gripper] ------------
+# action_scale: [0.08, 0.2, 1.0] # 这组参数越大，策略动得越快，遥操作也快，越小越是精细，但一个episode走不完
+action_scale: [0.013, 0.01, 1.0] # 机器人走多远=action_scal*max_episode_length,0.02*100, 所以最远走2m，如果reset-pose和目标差的太远就完不成一个episode
+
+# -- Reset randomization ---------------------------------------
+random_reset: false  # 复位时给机械臂加抖动的，false表示不加抖动
+random_xy_range: 0
+random_rz_range: 0
+
+# -- Episode length --------------------------------------------
+max_episode_length: 120
+
+# -- Reward threshold ------------------------------------------
+# Delta (abs) under which the episode is considered successful
+# when using pose-based reward (without classifier).
+# 设为全 0 可彻底关闭内层位姿判定，避免 episode 在经过 target_pose
+# 附近时被误判为 done（但分类器还没确认成功）。
+# 如果不使用分类器，需要改回合理正数（如 [0.05, 0.05, 0.05, 0.1, 0.1, 0.1]）。
+reward_threshold: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+# -- Discount factor -------------------------------------------
+discount: 0.99
